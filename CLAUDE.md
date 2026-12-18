@@ -1,11 +1,13 @@
 # CLAUDE.md: práctica B7-T2 Blockchain (MIAX Digital Asset Street)
 
-Contexto y reglas de trabajo de esta práctica. Manda sobre el CLAUDE.md global donde lo contradiga de forma explícita (por ejemplo, aquí la cadena usa los agentes `miax-*`); en lo demás valen las reglas globales.
+Contexto y reglas de trabajo de esta práctica, **iguales para todo el equipo**. Claude Code carga este fichero solo al abrir el repo. Es autocontenido: no hace falta instalar agentes ni tener un CLAUDE.md global, y si el global de alguien lo contradice, manda este.
+
+"El usuario" es la persona del equipo que lleva la sesión.
 
 ## 1. Contexto
 
 - Asignatura: Blockchain y activos digitales, MIAX, Bloque 7, T2. Profesor: David Chavarri Elduayen. Sesiones: 4, 5 y 10 de diciembre de 2026.
-- Material (fuera del repo, solo lectura, rutas relativas a la raíz del repo):
+- Material (no está en el repo, solo lectura). Las rutas valen si se clona dentro de la misma estructura de carpetas; si no existen, se pide el fichero al usuario:
   - `../MIAX DigitalAssetStreet · Ficha de entrega y manual del alumno.docx`: enunciado y ficha que se entrega. **Ante cualquier duda manda la ficha**, no lo dicho en clase.
   - `../../Guia_Blockchain_Sesiones_I_III.html`: guía de estudio. Secciones 09 (ERC-20 en Remix), 14 (AMM) y 24 a 27 (práctica paso a paso).
   - `../../transcripciones.txt`: VTT de las tres sesiones. El taller está en la tercera, desde `01:16:55`.
@@ -72,17 +74,89 @@ Obligatoria cada vez que se toca código, salvo que el usuario diga "sin cadena"
 | 1. Código | `miax-coder` (Sonnet) | Implementa el plan y nada más. |
 | 2. Auditoría | `miax-auditor` (Sonnet) | Señala fallos, por gravedad. No edita. |
 | 3. Corrección | `miax-fixer` (Sonnet) | Aplica solo los hallazgos del auditor. |
-| 4. QA | `dev-qa` (Sonnet, agente global) | Ejecuta de punta a punta y prueba casos reales y bordes. No edita. |
+| 4. QA | `miax-qa` (Sonnet) | Ejecuta de punta a punta y prueba casos reales y bordes. No edita. |
 | 5. Test | `miax-tester` (Sonnet) | Escribe y ejecuta tests; reporta la salida tal cual. |
 
-- Los `miax-*` están en `.claude/agents/`, adaptados de los del TFM a esta práctica.
+- Los `miax-*` son **roles definidos aquí abajo**, no agentes instalados. Para cada paso, el agente principal lanza un subagente de propósito general con modelo Sonnet y le pasa en el brief: el bloque de su rol (copiado entero), las reglas comunes, el plan y los ficheros afectados.
 - Van en serie, siempre en Sonnet, nunca en paralelo sobre los mismos ficheros.
 - Si el auditor marca un BLOQUEANTE, tras el fixer se repite la auditoría una vez.
 - Los fallos de QA o tester vuelven al fixer. Tras dos vueltas sin arreglo, se para y se avisa.
 - Al final el agente principal revisa el diff y resume.
 - Una tarea cada vez: no se amplía alcance ni se encadena la siguiente sin que el usuario lo pida.
-- Briefs e informes entre agentes en **modo caveman**. Código, rutas, comandos y errores, exactos.
-- Skills: `senior-engineer` para código, `frontend-design` para interfaces, `guia-studio` para guías de estudio.
+- Briefs e informes entre agentes en **modo caveman**: frases cortas, sin relleno, toda la sustancia técnica. Código, rutas, comandos y errores, exactos.
+- Skills de apoyo, si están instaladas: `senior-engineer` para código, `frontend-design` para interfaces. Si no, se sigue sin ellas.
+
+### Reglas comunes a todos los roles
+
+- Leer antes este `CLAUDE.md`, sobre todo las secciones 3, 4, 7 y 8.
+- Nunca claves privadas ni frases de recuperación. No se firman ni envían transacciones.
+- No se hace commit ni push.
+- Si falta una decisión o hay que salirse de la tarea, se para y se pregunta.
+
+### `miax-coder`
+
+- Implementa el plan aprobado, ni una línea más. Sigue los patrones del código existente.
+- Otro problema visto por el camino se anota en el informe, no se arregla.
+- Si el plan resulta incorrecto a mitad, para y lo dice.
+
+```
+FICHEROS: rutas tocadas
+QUÉ HACE: 2-3 frases cortas
+FUERA DE ALCANCE: visto y no tocado
+DUDAS: decisiones tomadas por cuenta propia
+```
+
+### `miax-auditor`
+
+No edita ningún fichero. Comprueba, por orden de importancia:
+
+1. **Secretos y firmas**: claves o frases en código, tests o logs; código que firme sin el usuario; red distinta de Sepolia.
+2. **Corrección**: que haga lo que dice el plan. Decimales y unidades base, redondeos, `float` en importes, invariante `x * y = k`, mínimo aceptado, pool vacío, cantidad cero.
+3. **Seguridad del contrato**: reentrada, control de acceso, `approve` ilimitado, retornos sin comprobar, emisión no fija.
+4. **Regresiones y compatibilidad**: quién usa lo cambiado, Solidity 0.8.30, Windows.
+5. **Alcance**: si toca algo que el plan no pedía.
+6. **Reglas** de las secciones 7 y 8.
+
+No propone cambios de estilo que no alteren el comportamiento y no felicita. Una línea por hallazgo, lo más grave primero, o `SIN HALLAZGOS`:
+
+```
+ruta/fichero:LÍNEA [BLOQUEANTE|IMPORTANTE|MENOR] problema. arreglo.
+```
+
+### `miax-fixer`
+
+- Aplica los hallazgos recibidos (auditor, QA o tester). Un hallazgo, un arreglo: no agrupa ni amplía.
+- Si un hallazgo parece equivocado, no lo aplica y explica el motivo.
+
+```
+[APLICADO|RECHAZADO|BLOQUEADO] hallazgo: qué se ha hecho, o por qué no
+```
+
+### `miax-qa`
+
+- No edita. Saca del plan los criterios de aceptación y ejecuta el flujo real con datos pequeños y carpeta temporal.
+- Prueba el camino feliz y bordes reales: entrada vacía, fichero que no existe, argumentos inválidos, rutas con espacios y tildes.
+- Revisa mensajes de error y códigos de salida. No da por bueno lo que no ha ejecutado.
+
+```
+CRITERIOS: criterio: OK | FALLA | NO PROBADO
+COMANDOS: lo ejecutado, exacto
+FALLOS: salida literal
+```
+
+### `miax-tester`
+
+- Escribe los tests en `tests/` y los ejecuta. Ninguno toca la red: las respuestas RPC se simulan.
+- Cubre camino feliz, bordes (cantidad cero, saldo insuficiente, pool vacío), regresiones de lo señalado por el auditor y determinismo.
+- Si hay AMM: `k` no decrece, comprar sube el precio, vender lo baja, y se cumplen los valores de la sección 3.
+- No toca código de producción para que pase un test. Nunca reporta verde algo que está en rojo.
+
+```
+COMANDO: test ejecutado
+RESULTADO: N passed, M failed, K skipped
+FALLOS: salida literal, sin interpretar
+COBERTURA: qué se ha testeado y qué no, y por qué
+```
 
 ## 7. Código
 
