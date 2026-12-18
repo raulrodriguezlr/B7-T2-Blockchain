@@ -25,7 +25,40 @@ Usar la dApp https://miax.truecrimeando.com en **Sepolia**, completar hasta 12 p
 | D. Pase NFT y conclusión | 10 reclamar (0,5), 11 mostrar (0,5), 12 conclusión (1) | 2 |
 
 - Cada paso puntúa por separado y en proporción a lo entregado. La rentabilidad no cuenta.
-- Entrega: `Ficha MIAX - Nombre Apellido.docx`. La ficha no indica fecha ni canal: pendiente de confirmar con el profesor.
+- Entrega: `Ficha MIAX - Nombre Apellido.docx`, una por persona. La ficha no indica fecha ni canal: pendiente de confirmar con el profesor.
+- Evidencia = hash de transacción (`0x` y 64 caracteres) o enlace a Sepolia Etherscan. Los hashes están en el recibo de cada operación, en Portfolio, "Mis recibos" (solo en el navegador usado) y en `https://sepolia.etherscan.io/address/<dirección>`, columna Method.
+
+### Roles y requisitos
+
+- Se trabaja por parejas: el **emisor** despliega el token y el **analista** comprueba en Etherscan la dirección, el suministro de 10.000 y el saldo del emisor. El paso 3 cuenta para los dos.
+- Una reclamación de mEUR y un mercado por wallet.
+- Operar en el mercado propio **no cuenta** para los hitos.
+- Hitos del Passport: mercado del equipo abierto, compra en mercado ajeno y venta en mercado ajeno. Dan derecho al pase NFT. Si falta alguno (por ejemplo, al analista), se pulsa "Solicitar excepción" y la concede el profesor.
+
+### Los 12 pasos
+
+| Paso | Qué hacer | Qué se anota en la ficha |
+|---|---|---|
+| 1. Wallet (1) | Instalar MetaMask desde metamask.io, crear una wallet o cuenta exclusiva, activar redes de prueba y elegir Sepolia | Dirección, red y captura sin la frase de recuperación |
+| 2. Gas y mEUR (1) | Minar 0,05 SepETH en https://sepolia-faucet.pk910.de/, conectar la dApp y pulsar "RECLAMAR 10.000 mEUR" | ETH recolectado, hash de la reclamación y saldo de mEUR |
+| 3. ERC-20 (1) | Factory, "plantilla en Remix". Compilar con 0.8.30, desplegar con MetaMask en Sepolia indicando nombre y símbolo | Nombre, símbolo, dirección del token y hash del despliegue |
+| 4. Mercado (1) | Factory: pegar el token, elegir profundidad 1.000/1.000 o 2.000/2.000, autorizar token, autorizar mEUR y crear mercado | Número y símbolo, profundidad, reservas iniciales y hash de la creación |
+| 5. Compra (0,5) | En un mercado ajeno o de demostración: **anotar el precio**, comprar (por ejemplo 100 mEUR), autorizar y comprar | Mercado, mEUR entregados, tokens previstos y recibidos, hash de la compra |
+| 6. Venta (0,5) | **Anotar el precio** tras la compra. En el mismo mercado, vender el 50 % de los tokens | Tokens vendidos, mEUR previstos y recibidos, hash de la venta |
+| 7. Precio (1) | **Anotar el precio** por tercera vez, tras la venta | Los tres precios y, en 1-2 frases, por qué sube al comprar y baja al vender |
+| 8. Etherscan (1) | Abrir la compra: estado Success, From, To, Transaction Fee y ERC-20 Tokens Transferred | Bloque, contrato, gas en ETH, mEUR que salen, tokens que entran y, en 1-2 frases, qué se paga en ETH y en mEUR y por qué la autorización va aparte |
+| 9. MetaMask (1) | Importar mEUR y el token comprado, y comparar con Portfolio | Saldos, símbolo y dirección del token, si coinciden y por qué, y captura |
+| 10. Pase NFT (0,5) | Con los tres hitos (o excepción), "Reclamar NFT" | ID del pase, hash de la reclamación y, si aplica, hash de la solicitud de excepción o requisito que faltaba |
+| 11. Mostrar el pase (0,5) | Página Pases: copiar enlace y "Ver en Blockscout" | Enlace de la galería, enlace de Blockscout y si el titular es la wallet propia |
+| 12. Conclusión (1) | Redactar unas líneas | Cómo se forma el precio en un mercado automático, qué aporta verificar en la cadena y qué se haría distinto |
+
+### Errores que hay que evitar
+
+- No anotar el precio en los tres momentos (antes de comprar, tras comprar, tras vender): el paso 7 depende de ello.
+- Entregar el hash de `approve` en lugar del de `createPool`, `buy` o `sell`.
+- Desplegar en Ethereum real: si la comisión sale en dólares, se cancela y se cambia a Sepolia.
+- Dar por perdido un token que MetaMask no muestra: hay que importarlo con la dirección del contrato.
+- Olvidar que la liquidez aportada al mercado propio queda inmovilizada hasta que el profesor lo cierre.
 
 ## 3. Datos técnicos
 
